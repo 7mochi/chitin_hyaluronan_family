@@ -34,7 +34,7 @@ COLUMNS = [
 def _load_hmmsearch() -> DataFrame:
     rows = []
     with open(".inputs/hmmsearch/metazoa_domt_gen.tab") as file:
-        for line in tqdm(file, desc="step_one: reading lines", unit=" lines"):
+        for line in tqdm(file, desc="Reading hmmsearch database", unit=" lines"):
             if line.startswith("#"):
                 continue
             rows.append(line.strip().split(maxsplit=22))
@@ -55,7 +55,7 @@ def _load_gtf_ids() -> set[str]:
         chunksize=100_000,
     )
     ids: set[str] = set()
-    for chunk in tqdm(chunks, desc="step_two: scanning ids", unit=" chunks"):
+    for chunk in tqdm(chunks, desc="Reading gtf database", unit=" chunks"):
         ids.update(chunk[3].astype(str))
     return ids
 
