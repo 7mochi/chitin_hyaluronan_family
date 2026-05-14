@@ -46,6 +46,11 @@ case $APP_COMPONENT in
     exec python -m app.steps.missing_sequences ${INPUT_FILE:-.} ${OUTPUT_FILE:-.}
     ;;
 
+  "export-fasta")
+    export PYTHONPATH=$PWD
+    exec python -m app.steps.export_fasta ${INPUT_FILE:-.} ${OUTPUT_FILE:-.}
+    ;;
+
   *)
     echo "'$APP_COMPONENT' isn't a known value for APP_COMPONENT"
     echo ""
@@ -62,5 +67,6 @@ case $APP_COMPONENT in
     echo "  extract-sequences     - Extract sequences from FASTA (requires INPUT_FILE, optional OUTPUT_FILE)"
     echo "  build-kegg-fasta      - Build KEGG FASTA output (requires INPUT_FILE, optional OUTPUT_FILE)"
     echo "  split-missing         - Split and export missing sequences (requires INPUT_FILE, optional OUTPUT_FILE)"
+    echo "  export-fasta          - Export filtered sequences to FASTA (requires INPUT_FILE, optional OUTPUT_FILE)"
     ;;
 esac

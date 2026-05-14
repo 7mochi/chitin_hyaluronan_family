@@ -9,6 +9,17 @@ _CACHE_PATH_FILTERED = Path(".outputs/filtered_sequences.parquet")
 _CACHE_PATH_MISSING = Path(".outputs/missing_sequences.parquet")
 
 
+def _split_sequences(df: DataFrame) -> tuple[DataFrame, DataFrame]:
+    df = df.copy()
+    sequence = df["sequence"].astype("string").str.strip()
+    is_missing = sequence.isna() | (sequence == "")
+
+    df_missing = df[is_missing].copy()
+    df_filtered = df[~is_missing].copy()
+    df_filtered["sequence"] = sequence[~is_missing].to_numpy()
+    return df_filtered, df_missing
+
+
 def split_missing_sequences(
     df: DataFrame | None = None,
     output_path: str | None = None,
@@ -26,6 +37,13 @@ def split_missing_sequences(
     if cache_path_filtered.exists() and cache_path_missing.exists():
         df_filtered = pd.read_parquet(cache_path_filtered)
         df_missing = pd.read_parquet(cache_path_missing)
+        if "sequence" in df_filtered:
+            df_filtered["sequence"] = (
+                df_filtered["sequence"].astype("string").str.strip()
+            )
+            df_filtered = df_filtered[
+                df_filtered["sequence"].notna() & (df_filtered["sequence"] != "")
+            ].copy()
         return df_filtered, df_missing
 
     if df is None or len(df) == 0:
@@ -33,8 +51,7 @@ def split_missing_sequences(
 
         df = build_kegg_fasta()
 
-    df_missing = df[df["sequence"].isna()].copy()
-    df_filtered = df.dropna(subset=["sequence"]).copy()
+    df_filtered, df_missing = _split_sequences(df)
 
     cache_path_filtered.parent.mkdir(parents=True, exist_ok=True)
     cache_path_missing.parent.mkdir(parents=True, exist_ok=True)

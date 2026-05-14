@@ -1,6 +1,6 @@
 #!/usr/bin/env make
 
-.PHONY: shell lint type-check install install-dev uninstall bump run run-load-hmmsearch run-extract-sequences run-build-kegg run-split-missing
+.PHONY: shell lint type-check install install-dev uninstall bump run run-load-hmmsearch run-extract-sequences run-build-kegg run-split-missing run-export-fasta
 
 shell:
 	poetry shell
@@ -57,3 +57,10 @@ run-split-missing:
 		exit 1; \
 	fi
 	INPUT_FILE=$(INPUT_FILE) OUTPUT_FILE=$(OUTPUT_FILE) APP_COMPONENT=split-missing poetry run scripts/bootstrap.sh
+
+run-export-fasta:
+	@if [ -z "$(INPUT_FILE)" ]; then \
+		echo "Usage: make run-export-fasta INPUT_FILE=path/to/input.parquet [OUTPUT_FILE=path]"; \
+		exit 1; \
+	fi
+	INPUT_FILE=$(INPUT_FILE) OUTPUT_FILE=$(OUTPUT_FILE) APP_COMPONENT=export-fasta poetry run scripts/bootstrap.sh
