@@ -5,10 +5,10 @@ from pathlib import Path
 import pandas as pd
 from pandas import DataFrame
 
-_CACHE_PATH = Path(".outputs/step4_missing_sequences.parquet")
+_CACHE_PATH = Path(".outputs/missing_sequences.parquet")
 
 
-def step_four(df: DataFrame) -> tuple[DataFrame, DataFrame]:
+def split_missing_sequences(df: DataFrame) -> tuple[DataFrame, DataFrame]:
     if _CACHE_PATH.exists():
         df_missing = pd.read_parquet(_CACHE_PATH)
         df_filtered = df.dropna(subset=["sequence"]).copy()

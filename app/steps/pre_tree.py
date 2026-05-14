@@ -7,7 +7,7 @@ import fastaparser
 from pandas import DataFrame
 from pandas import Series
 
-_FASTA_PATH = Path(".outputs/step3_kegg_sequences.fasta")
+_FASTA_PATH = Path(".outputs/kegg_sequences.fasta")
 
 
 def _build_kegg_base(description: str) -> str:
@@ -44,7 +44,7 @@ def _deduplicate_kegg(series: Series) -> Series:
     return Series(result, index=series.index)
 
 
-def step_three(df: DataFrame) -> DataFrame:
+def build_kegg_fasta(df: DataFrame) -> DataFrame:
     df = df.copy()
     df["kegg"] = df["description"].apply(_build_kegg_base)
     df["kegg"] = _deduplicate_kegg(df["kegg"])

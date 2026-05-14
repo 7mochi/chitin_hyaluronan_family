@@ -32,7 +32,7 @@ COLUMNS = [
     "description",
 ]
 
-_CACHE_PATH = Path(".outputs/step1_hmmsearch_gtf_filtered.parquet")
+_CACHE_PATH = Path(".outputs/filtered_hmmsearch_hits.parquet")
 
 
 def _load_hmmsearch() -> DataFrame:
@@ -62,7 +62,7 @@ def _load_gtf_ids() -> set[str]:
     return set(df[3])
 
 
-def step_one() -> DataFrame:
+def load_filtered_hmmsearch_hits() -> DataFrame:
     if _CACHE_PATH.exists():
         return pd.read_parquet(_CACHE_PATH)
 

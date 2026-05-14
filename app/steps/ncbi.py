@@ -8,10 +8,13 @@ from Bio import SeqIO
 from pandas import DataFrame
 from tqdm import tqdm
 
-_CACHE_PATH = Path(".outputs/step2_sequences_extracted.parquet")
+_CACHE_PATH = Path(".outputs/target_sequences.parquet")
 
 
-def step_two(df: DataFrame, mode: Literal["hmm", "ali", "env"] = "hmm") -> DataFrame:
+def extract_target_sequences(
+    df: DataFrame,
+    mode: Literal["hmm", "ali", "env"] = "hmm",
+) -> DataFrame:
     if _CACHE_PATH.exists():
         return pd.read_parquet(_CACHE_PATH)
 

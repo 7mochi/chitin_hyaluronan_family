@@ -5,10 +5,10 @@ import atexit
 from app import logger
 from app import session
 from app.common.pandas_utils import print_df
-from app.steps.missing_sequences import step_four
-from app.steps.ncbi import step_two
-from app.steps.parse_hmmsearch import step_one
-from app.steps.pre_tree import step_three
+from app.steps.missing_sequences import split_missing_sequences
+from app.steps.ncbi import extract_target_sequences
+from app.steps.parse_hmmsearch import load_filtered_hmmsearch_hits
+from app.steps.pre_tree import build_kegg_fasta
 
 logger.configure_logging(
     log_level=session.settings.APP_LOG_LEVEL,
@@ -18,10 +18,10 @@ atexit.register(logger.restore_exception_hook)
 
 
 def main() -> None:
-    df = step_one()
-    df = step_two(df)
-    df = step_three(df)
-    df, df_missing = step_four(df)
+    df = load_filtered_hmmsearch_hits()
+    df = extract_target_sequences(df)
+    df = build_kegg_fasta(df)
+    df, df_missing = split_missing_sequences(df)
 
     print_df(df)
     print_df(df_missing)
