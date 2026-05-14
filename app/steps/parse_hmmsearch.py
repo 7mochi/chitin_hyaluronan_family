@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 from pandas import DataFrame
 from tqdm import tqdm
@@ -30,6 +32,8 @@ COLUMNS = [
     "description",
 ]
 
+_CACHE_PATH = Path(".outputs/step1_hmmsearch_gtf_filtered.parquet")
+
 
 def _load_hmmsearch() -> DataFrame:
     rows = []
@@ -47,22 +51,25 @@ def _load_hmmsearch() -> DataFrame:
 
 
 def _load_gtf_ids() -> set[str]:
-    chunks = pd.read_csv(
+    df = pd.read_csv(
         ".inputs/gtf/gtf_cgchscf.tab",
         sep="\t",
         header=None,
-        usecols=[3],
-        chunksize=100_000,
+        usecols=[2, 3],
+        dtype={2: str, 3: str},
     )
-    ids: set[str] = set()
-    for chunk in tqdm(chunks, desc="Reading gtf database", unit=" chunks"):
-        ids.update(chunk[3].astype(str))
-    return ids
+    df = df.drop_duplicates(subset=2, keep="first")
+    return set(df[3])
 
 
 def step_one() -> DataFrame:
+    if _CACHE_PATH.exists():
+        return pd.read_parquet(_CACHE_PATH)
+
     df_hmm = _load_hmmsearch()
     gtf_ids = _load_gtf_ids()
     df_filtered = df_hmm[df_hmm["target_name"].isin(gtf_ids)]
 
+    _CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    df_filtered.to_parquet(_CACHE_PATH, index=False)
     return df_filtered
