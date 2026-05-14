@@ -12,11 +12,18 @@ _CACHE_PATH = Path(".outputs/target_sequences.parquet")
 
 
 def extract_target_sequences(
-    df: DataFrame,
+    df: DataFrame | None = None,
     mode: Literal["hmm", "ali", "env"] = "hmm",
+    output_path: str | None = None,
 ) -> DataFrame:
-    if _CACHE_PATH.exists():
-        return pd.read_parquet(_CACHE_PATH)
+    cache_path = Path(output_path) if output_path else _CACHE_PATH
+    if cache_path.exists():
+        return pd.read_parquet(cache_path)
+
+    if df is None or len(df) == 0:
+        from app.steps.parse_hmmsearch import load_filtered_hmmsearch_hits
+
+        df = load_filtered_hmmsearch_hits()
 
     from_col = f"{mode}_from"
     to_col = f"{mode}_to"
@@ -45,6 +52,19 @@ def extract_target_sequences(
     df = df.copy()
     df["sequence"] = df["target_name"].map(seq_dict)
 
-    _CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(_CACHE_PATH, index=False)
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(cache_path, index=False)
     return df
+
+
+if __name__ == "__main__":
+    import sys
+
+    input_file = sys.argv[1] if len(sys.argv) > 1 else None
+    output_file = sys.argv[2] if len(sys.argv) > 2 else None
+
+    df = pd.read_parquet(input_file) if input_file else None
+    df = extract_target_sequences(df, output_path=output_file)
+    print(f"Extracted sequences for {len(df)} records")
+    print(f"Output: {output_file or _CACHE_PATH}")
+    print(df.head())

@@ -62,14 +62,25 @@ def _load_gtf_ids() -> set[str]:
     return set(df[3])
 
 
-def load_filtered_hmmsearch_hits() -> DataFrame:
-    if _CACHE_PATH.exists():
-        return pd.read_parquet(_CACHE_PATH)
+def load_filtered_hmmsearch_hits(output_path: str | None = None) -> DataFrame:
+    cache_path = Path(output_path) if output_path else _CACHE_PATH
+    if cache_path.exists():
+        return pd.read_parquet(cache_path)
 
     df_hmm = _load_hmmsearch()
     gtf_ids = _load_gtf_ids()
     df_filtered = df_hmm[df_hmm["target_name"].isin(gtf_ids)]
 
-    _CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    df_filtered.to_parquet(_CACHE_PATH, index=False)
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    df_filtered.to_parquet(cache_path, index=False)
     return df_filtered
+
+
+if __name__ == "__main__":
+    import sys
+
+    output_file = sys.argv[1] if len(sys.argv) > 1 else None
+    df = load_filtered_hmmsearch_hits(output_path=output_file)
+    print(f"Loaded {len(df)} records")
+    print(f"Output: {output_file or _CACHE_PATH}")
+    print(df.head())

@@ -4,10 +4,11 @@ import re
 from pathlib import Path
 
 import fastaparser
+import pandas as pd
 from pandas import DataFrame
 from pandas import Series
 
-_FASTA_PATH = Path(".outputs/kegg_sequences.fasta")
+_CACHE_PATH = Path(".outputs/kegg_sequences.fasta")
 
 
 def _build_kegg_base(description: str) -> str:
@@ -44,13 +45,23 @@ def _deduplicate_kegg(series: Series) -> Series:
     return Series(result, index=series.index)
 
 
-def build_kegg_fasta(df: DataFrame) -> DataFrame:
+def build_kegg_fasta(
+    df: DataFrame | None = None,
+    output_path: str | None = None,
+) -> DataFrame:
+    cache_path = Path(output_path) if output_path else _CACHE_PATH
+
+    if df is None or len(df) == 0:
+        from app.steps.ncbi import extract_target_sequences
+
+        df = extract_target_sequences()
+
     df = df.copy()
     df["kegg"] = df["description"].apply(_build_kegg_base)
     df["kegg"] = _deduplicate_kegg(df["kegg"])
 
-    _FASTA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(_FASTA_PATH, "w") as fh:
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(cache_path, "w") as fh:
         writer = fastaparser.Writer(fh)
         writer.writefastas(
             [
@@ -61,3 +72,15 @@ def build_kegg_fasta(df: DataFrame) -> DataFrame:
         )
 
     return df
+
+
+if __name__ == "__main__":
+    import sys
+
+    input_file = sys.argv[1] if len(sys.argv) > 1 else None
+    output_file = sys.argv[2] if len(sys.argv) > 2 else None
+
+    df = pd.read_parquet(input_file) if input_file else None
+    df = build_kegg_fasta(df, output_path=output_file)
+    print(f"Built FASTA with {len(df)} records")
+    print(f"Output: {output_file or _CACHE_PATH}")

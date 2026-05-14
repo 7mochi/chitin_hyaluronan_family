@@ -1,6 +1,6 @@
 #!/usr/bin/env make
 
-.PHONY: shell lint type-check install install-dev uninstall bump run
+.PHONY: shell lint type-check install install-dev uninstall bump run run-load-hmmsearch run-extract-sequences run-build-kegg run-split-missing
 
 shell:
 	poetry shell
@@ -29,3 +29,31 @@ bump:
 
 run:
 	poetry run scripts/bootstrap.sh
+
+run-load-hmmsearch:
+	@if [ -z "$(OUTPUT_FILE)" ]; then \
+		OUTPUT_FILE="" APP_COMPONENT=load-hmmsearch poetry run scripts/bootstrap.sh; \
+	else \
+		OUTPUT_FILE=$(OUTPUT_FILE) APP_COMPONENT=load-hmmsearch poetry run scripts/bootstrap.sh; \
+	fi
+
+run-extract-sequences:
+	@if [ -z "$(INPUT_FILE)" ]; then \
+		echo "Usage: make run-extract-sequences INPUT_FILE=path/to/input.parquet [OUTPUT_FILE=path]"; \
+		exit 1; \
+	fi
+	INPUT_FILE=$(INPUT_FILE) OUTPUT_FILE=$(OUTPUT_FILE) APP_COMPONENT=extract-sequences poetry run scripts/bootstrap.sh
+
+run-build-kegg:
+	@if [ -z "$(INPUT_FILE)" ]; then \
+		echo "Usage: make run-build-kegg INPUT_FILE=path/to/input.parquet [OUTPUT_FILE=path]"; \
+		exit 1; \
+	fi
+	INPUT_FILE=$(INPUT_FILE) OUTPUT_FILE=$(OUTPUT_FILE) APP_COMPONENT=build-kegg-fasta poetry run scripts/bootstrap.sh
+
+run-split-missing:
+	@if [ -z "$(INPUT_FILE)" ]; then \
+		echo "Usage: make run-split-missing INPUT_FILE=path/to/input.parquet [OUTPUT_FILE=path]"; \
+		exit 1; \
+	fi
+	INPUT_FILE=$(INPUT_FILE) OUTPUT_FILE=$(OUTPUT_FILE) APP_COMPONENT=split-missing poetry run scripts/bootstrap.sh
